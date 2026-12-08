@@ -353,8 +353,8 @@ function baseOption() {
       axisLabel: { formatter: v => (v > 0 ? "+" : "") + v + "%", color: "#5b6180" }, splitLine: { lineStyle: { color: "#eef0f6" } } },
     series: [
       { id: "frame", type: "line", data: [[START, 0], [EST + 1, 0]], symbol: "none", lineStyle: { opacity: 0 }, silent: true, z: 0, tooltip: { show: false },
-        markArea: { silent: true, itemStyle: { color: "rgba(22,26,72,0.05)" }, label: { color: "#8a90ab", fontSize: 10.5, position: "insideTop" },
-          data: [[{ xAxis: 2016.6, name: "2017–19" }, { xAxis: 2019.4 }]] },
+        markArea: { silent: true, itemStyle: { color: "rgba(22,26,72,0.05)" }, label: { color: "#8a90ab", fontSize: 10.5, lineHeight: 13, position: "insideTop", align: "center" },
+          data: [[{ xAxis: 2016.6, name: "Pre-pandemic period\n(2017–19)" }, { xAxis: 2019.4 }]] },
         markLine: { silent: true, symbol: "none", lineStyle: { color: "#8b90a8", width: 1, type: "solid" }, label: { show: false }, data: [{ yAxis: 0 }] } },
       { id: "ribbon", type: "custom", data: [], renderItem: renderQuad, silent: true, z: 1,
         dimensions: ["x0", "p0", "c0", "x1", "p1", "c1"], encode: { x: [0, 3], y: [1, 2, 4, 5] }, tooltip: { show: false } },
@@ -407,7 +407,7 @@ function lineState(k, opts = {}) {
     xAxis: { min: xs[0], max: k === 5 ? EST + 1 : EST },
     yAxis: { min: YR[0], max: YR[1], interval: isYoy() ? 10 : 20, name: isYoy() ? "% change from the year before" : "% vs. 2017–19 average" },
     series: [
-      { id: "frame", markArea: { data: isYoy() ? [] : [[{ xAxis: 2016.6, name: "2017–19" }, { xAxis: 2019.4 }]] } },
+      { id: "frame", markArea: { data: isYoy() ? [] : [[{ xAxis: 2016.6, name: "Pre-pandemic period\n(2017–19)" }, { xAxis: 2019.4 }]] } },
       { id: "ribbon", data: ribbon(prev, cur) },
       { id: "ghost", data: lineData(prev), lineStyle: { opacity: showGhost ? 1 : 0 } },
       { id: "main", data: lineData(cur), endLabel: { show: !narrow() && k !== 5 } },
