@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How much commission revenue is there per agent? — Inman</title>
+<!-- Detect iframe/embed context early so the page flows to its true height -->
+<script>
+  if (window.self !== window.top || /[?&]embed\b/.test(location.search)) {
+    document.documentElement.classList.add("embed");
+  }
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --inman-blue:#0a84ff; --inman-dark:#161a48; --inman-dark-2:#20275c; --inman-red:#ff0a0a;
+    --red-text:#c81e1e; --ink:#1b1f3b; --muted:#5b6180; --line:#e5e8f0; --ghost:#9aa3bd;
+    --c-sales:#0a84ff; --c-price:#62b6ff; --c-infl:#e0464a; --c-agents:#7a5cc7;
+    --font-ui:"Libre Franklin","HEX Franklin","Helvetica Neue",Arial,sans-serif;
+    --font-head:Georgia,serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  html:not(.embed),html:not(.embed) body{min-height:100%}
+  html.embed,html.embed body{height:auto}
+  body{font-family:var(--font-ui);color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:960px;margin:0 auto;display:flex;flex-direction:column}
+
+  .masthead{background:var(--inman-dark);border-bottom:2px solid var(--inman-blue);padding:14px 18px 16px}
+  .masthead .kicker{color:#8ea2c8;font-size:11px;letter-spacing:.09em;text-transform:uppercase;font-weight:600;margin:0 0 4px}
+  .masthead h1{font-family:var(--font-head);color:#fff;font-size:24px;line-height:1.18;margin:0;font-weight:600}
+  .masthead p{color:#c7cef0;font-size:13.5px;line-height:1.45;margin:7px 0 0}
+
+  /* Stepper */
+  .stepper{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:12px 18px 4px}
+  .step{position:relative;display:flex;align-items:center;gap:7px;font-family:var(--font-ui);font-size:13px;
+    background:#fff;border:1px solid #ccd2e2;border-radius:16px;padding:5px 12px 5px 6px;color:var(--muted);cursor:pointer;overflow:hidden}
+  .step .n{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;
+    background:#eef1f8;color:var(--muted);font-size:11.5px;font-weight:700}
+  .step.done{color:var(--ink)}
+  .step.done .n{background:#dcebff;color:var(--inman-blue)}
+  .step.active{border-color:var(--inman-blue);color:var(--ink);font-weight:600;box-shadow:0 0 0 1px var(--inman-blue) inset}
+  .step.active .n{background:var(--inman-blue);color:#fff}
+  .step .prog{position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--inman-blue)}
+  .step.active.playing .prog{animation:prog var(--dwell,4.5s) linear forwards}
+  @keyframes prog{from{width:0}to{width:100%}}
+  .step:focus-visible,.btn:focus-visible,.seg button:focus-visible,.chip:focus-visible{outline:2px solid var(--inman-blue);outline-offset:2px}
+  .play{margin-left:auto;display:flex;gap:6px}
+  .btn{font-family:var(--font-ui);font-size:12.5px;font-weight:600;border:1px solid #ccd2e2;background:#fff;color:var(--ink);
+    border-radius:3px;padding:6px 11px;cursor:pointer}
+  .btn.primary{background:var(--inman-blue);border-color:var(--inman-blue);color:#fff}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+
+  .caption{padding:8px 18px 4px;font-size:15px;line-height:1.5;min-height:52px}
+  .caption b{font-weight:700}
+  .caption .up{color:var(--inman-blue);font-weight:700}
+  .caption .down{color:var(--red-text);font-weight:700}
+
+  #chart{width:100%;height:440px}
+  html.embed #chart{height:72vw;max-height:460px;min-height:340px}
+
+  /* Running tally */
+  .tally{margin:2px 18px 12px;border:1px solid var(--line);border-radius:4px}
+  .tally-head{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}
+  .tally-head .yr{font-weight:700;color:var(--ink);font-size:14px;min-width:92px;text-align:center}
+  .tally-head button{border:1px solid #ccd2e2;background:#fff;border-radius:3px;width:26px;height:24px;cursor:pointer;color:var(--muted);font-size:12px}
+  .tally-head .hint{margin-left:auto}
+  .tally table{width:100%;border-collapse:collapse;font-size:13.5px}
+  .tally th{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;text-align:right;padding:6px 12px 4px}
+  .tally th:first-child{text-align:left}
+  .tally td{padding:5px 12px;border-top:1px solid #f0f2f7;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+  .tally td:first-child{text-align:left;white-space:normal}
+  .tally .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:7px;vertical-align:-1px}
+  .tally tr.hide{display:none}
+  .tally tr.net td{font-weight:700;border-top:1px solid #d9deea}
+  .tally .pos{color:var(--inman-blue)} .tally .neg{color:var(--red-text)}
+  .tally-note{padding:4px 12px 7px;font-size:11.5px;color:var(--muted)}
+
+  /* Final-view controls */
+  .controls{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:flex-end;padding:10px 18px 12px;border-top:1px solid var(--line)}
+  .controls.hide,.scenario.hide{display:none}
+  .ctl{display:flex;flex-direction:column;gap:4px}
+  .ctl > label,.lab{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .seg{display:inline-flex;border:1px solid #ccd2e2;border-radius:3px;overflow:hidden}
+  .seg button{font-family:var(--font-ui);font-size:13px;padding:7px 12px;border:0;background:#fff;color:var(--muted);cursor:pointer}
+  .seg button.active{background:var(--inman-blue);color:#fff;font-weight:600}
+  .seg button+button{border-left:1px solid #ccd2e2}
+
+  /* Scenario panel */
+  .scenario{border-top:1px solid var(--line);padding:12px 18px 14px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:5px 0 10px}
+  .chip{font-family:var(--font-ui);font-size:12.5px;border:1px solid #ccd2e2;background:#fff;color:var(--muted);border-radius:14px;padding:4px 11px;cursor:pointer}
+  .chip.active{border-color:var(--inman-blue);color:#fff;background:var(--inman-blue);font-weight:600}
+  .sliders{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 18px}
+  .sl label{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-weight:600}
+  .sl label span{color:var(--ink);font-variant-numeric:tabular-nums}
+  .sl input[type=range]{width:100%;accent-color:var(--inman-blue)}
+  .mini{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+  .mini button{font-family:var(--font-ui);font-size:11px;border:1px solid #d6dbe8;background:#fff;color:var(--muted);border-radius:3px;padding:2px 6px;cursor:pointer}
+  .mini button.active{border-color:var(--inman-blue);color:var(--inman-blue);font-weight:600}
+  .readout{display:flex;flex-wrap:wrap;gap:4px 28px;margin-top:12px;align-items:baseline}
+  .ro .k{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .ro .v{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+  .scen-note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:6px}
+
+  .foot{background:var(--inman-dark);color:#aab2da;padding:11px 18px 14px;font-size:11px;line-height:1.55}
+  .foot .credit{color:#c7cef0}
+  .foot details{margin-top:6px}
+  .foot summary{cursor:pointer;color:#c7cef0;font-weight:600}
+  .foot .method p{margin:6px 0 0;color:#9fa9d4}
+
+  @media (max-width:640px){
+    .masthead h1{font-size:20px}
+    .step .t{display:none}
+    .step{padding:5px 8px 5px 6px}
+    .step.active .t{display:inline}
+    .caption{font-size:14px}
+    .sliders{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .tally-head .hint{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){ .step.active.playing .prog{animation:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="masthead">
+    <p class="kicker">Inman Analysis</p>
+    <h1 id="title">How much commission revenue is there per agent?</h1>
+    <p id="dek">Home sales in 2026 are on track to underperform pre-pandemic averages by about 23 percent, about as low as in the aftermath of the 2007 housing crash. But mostly resilient price gains have softened the blow for many agents, even after taking inflation into account. See how different forecasts for 2027 affect the bottom line for the average agent.</p>
+  </div>
+
+  <div class="stepper" role="tablist" aria-label="Steps">
+    <button class="step" data-step="1" role="tab"><span class="n">1</span><span class="t">Home sales</span><span class="prog"></span></button>
+    <button class="step" data-step="2" role="tab"><span class="n">2</span><span class="t">× Prices</span><span class="prog"></span></button>
+    <button class="step" data-step="3" role="tab"><span class="n">3</span><span class="t">− Inflation</span><span class="prog"></span></button>
+    <button class="step" data-step="4" role="tab"><span class="n">4</span><span class="t">÷ Agents</span><span class="prog"></span></button>
+    <button class="step" data-step="5" role="tab"><span class="n">5</span><span class="t">2027?</span><span class="prog"></span></button>
+    <div class="play">
+      <button class="btn" id="back" aria-label="Previous step">‹ Back</button>
+      <button class="btn primary" id="playbtn">▶ Play</button>
+      <button class="btn" id="next" aria-label="Next step">Next ›</button>
+    </div>
+  </div>
+
+  <div class="caption" id="caption" aria-live="polite"></div>
+
+  <div id="chart" role="img" aria-label="Line chart of home sales, sales dollar volume, inflation-adjusted volume and volume per agent, as percent change versus the 2017 to 2019 average"></div>
+
+  <div class="tally" id="tally">
+    <div class="tally-head">
+      <button id="yprev" aria-label="Previous year">◀</button>
+      <span class="yr" id="tyear"></span>
+      <button id="ynext" aria-label="Next year">▶</button>
+      <span class="hint">Click the chart to pick a year</span>
+    </div>
+    <table>
+      <thead><tr><th>What changed</th><th>vs. year before</th><th>vs. 2017–19 avg.</th></tr></thead>
+      <tbody>
+        <tr data-row="1"><td><span class="sw" style="background:var(--c-sales)"></span>Home sales</td><td></td><td></td></tr>
+        <tr data-row="2"><td><span class="sw" style="background:var(--c-price)"></span>Prices added</td><td></td><td></td></tr>
+        <tr data-row="3"><td><span class="sw" style="background:var(--c-infl)"></span>Inflation took</td><td></td><td></td></tr>
+        <tr data-row="4"><td><span class="sw" style="background:var(--c-agents)"></span>Agent count changed it by</td><td></td><td></td></tr>
+        <tr data-row="5" class="net"><td>Revenue per agent, after inflation</td><td></td><td></td></tr>
+      </tbody>
+    </table>
+    <div class="tally-note" id="tally-note" hidden></div>
+  </div>
+
+  <div class="controls" id="controls">
+    <div class="ctl">
+      <label>Compare with</label>
+      <div class="seg" id="cmp-seg">
+        <button data-cmp="base" class="active">2017–19 average</button>
+        <button data-cmp="yoy">The year before</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="scenario hide" id="scenario">
+    <div class="lab">2027 scenario: start from a forecast</div>
+    <div class="chips" id="chips"></div>
+    <div class="sliders">
+      <div class="sl"><label for="s-gs">Home sales <span id="v-gs"></span></label><input type="range" id="s-gs" min="-15" max="15" step="0.5"></div>
+      <div class="sl"><label for="s-gp">Sale prices <span id="v-gp"></span></label><input type="range" id="s-gp" min="-10" max="10" step="0.5"></div>
+      <div class="sl"><label for="s-pi">Inflation (yr. avg.) <span id="v-pi"></span></label><input type="range" id="s-pi" min="0" max="6" step="0.1"></div>
+      <div class="sl"><label for="s-ga">Agent count <span id="v-ga"></span></label><input type="range" id="s-ga" min="-10" max="10" step="0.5">
+        <div class="mini" id="agent-mini"></div></div>
+    </div>
+    <div class="readout">
+      <div class="ro"><div class="k">Real revenue per agent in 2027, vs. 2026</div><div class="v" id="ro-prev"></div></div>
+      <div class="ro"><div class="k">vs. 2017–19</div><div class="v" id="ro-base"></div></div>
+    </div>
+    <div class="scen-note" id="scen-note"></div>
+  </div>
+
+  <div class="foot">
+    <div class="credit" id="credit"></div>
+    <details id="method-details">
+      <summary>How we did this</summary>
+      <div class="method" id="method"></div>
+    </details>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<script>
+(function(){
+"use strict";
+const D = {"meta":{"built":"2026-12-08","baseline":"2017-2019 average","est_year":2026,"start":2003,"pt_weight_constant":false,"through":{"existing_sales":"October","existing_price":"October","new_homes":"October","cpi":"October","cps":"October"},"agent_paces":{"hold":0,"bust":-0.0636,"boom":0.0491},"presets_note":"NAR had not published a 2027 forecast as of Dec. 8, and NAHB forecasts sales but not prices, so neither is shown.","sens":{"y2026":-0.0979,"price_bridge_range_2026":[-0.1396,-0.07],"cpiu_same_2026":-0.096,"other_deflators_2026":[-0.0791,-0.066],"ex_momentum":-0.0688},"pt_w_range":[0.43,0.53],"pt_ratio_years":"2005-2024"},"years":[2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026],"sales":[7263000,7981000,8359000,7530000,5816000,4595000,4714000,4512000,4565000,5029000,5519000,5379000,5751000,6011000,6123000,5957000,6022000,6461000,6891000,5671000,4756000,4746000,4737000,4655582],"ex_sales":[6175000,6778000,7076000,6478000,5040000,4110000,4340000,4190000,4260000,4660000,5090000,4940000,5250000,5450000,5510000,5340000,5340000,5640000,6120000,5030000,4090000,4060000,4060000,3999894],"new_sales":[1088000,1203000,1283000,1052000,776000,485000,374000,322000,305000,369000,429000,439000,501000,561000,613000,617000,682000,821000,771000,641000,666000,686000,677000,655687],"ex_dollars":[1372085000000,1656543200000,1886461600000,1737399600000,1340640000000,997497000000,941346000000,921800000000,911640000000,1050364000000,1249595000000,1261182000000,1398600000000,1504200000000,1593492000000,1592388000000,1647924000000,1871916000000,2384721998526,2098786690369,1729625253129,1819934630934,1864364327861,1877217806411],"vol_nom":[1636814900000,1982354700000,2258318600000,2056764200000,1581222200000,1138615400000,1041740000000,1009024700000,992010400000,1155710000000,1386453800000,1411019900000,1572825400000,1705508600000,1825055300000,1826099700000,1905015100000,2188420000000,2728026598526,2424975190369,2065291353129,2166788630934,2212931227861,2204583766457],"cpi":[183.958,188.883,195.292,201.592,207.342,215.303,214.537,218.055,224.939,229.594,232.957,236.736,237.017,240.007,245.12,251.107,255.657,258.811,270.97,292.655,304.702,313.689,321.943,333.462],"avg_price":[225363,248384,270166,273143,271875,247794,220989,223631,217308,229809,251215,262320,273487,283731,298066,306547,316343,338712,395883,427610,434250,456550,467159,473536],"ex_price":[222200,244400,266600,268200,266000,242700,216900,220000,214000,225400,245500,255300,266400,276000,289200,298200,308600,331900,389660,417254,422891,448260,459203,469317],"new_price":[243318,270833,289834,303579,310029,290966,268433,270884,263510,285491,319018,341316,347755,358839,377754,378787,376966,385510,445272,508874,504003,505618,514870,499272],"agents_fte":[819777,819777,871482,909416,895376,838185,772256,721858,688489,665468,685186,729897,790053,828799,880500,917406,930792,960303,991034,987648,939505,902398,901466,901466],"agents_ft":[713675,713675,750763,780957,766742,719804,664186,623748,597052,577833,595568,635102,684289,714820,756251,785771,791177,811018,838828,838512,798118,766369,762206,762206],"agent_window":["2003-2005","2003-2005","2004-2006","2005-2007","2006-2008","2007-2009","2008-2010","2009-2011","2010-2012","2011-2013","2012-2014","2013-2015","2014-2016","2015-2017","2016-2018","2017-2019","2018-2020","2019-2021","2020-2022","2021-2023","2022-2024","2023-2025","2024-2026","2024-2026"],"pt_w":[0.516,0.516,0.516,0.516,0.512,0.499,0.484,0.439,0.432,0.431,0.445,0.451,0.45,0.472,0.481,0.492,0.5,0.529,0.529,0.521,0.504,0.504,0.504,0.504],"check":{"s1":[0.203679,0.322672,0.385317,0.247928,-0.036129,-0.238482,-0.21876,-0.252237,-0.243454,-0.166556,-0.08535,-0.108552,-0.046901,-0.003812,0.01475,-0.012761,-0.001989,0.070766,0.142029,-0.060159,-0.2118,-0.213457,-0.214949,-0.228442],"s2":[-0.116218,0.070353,0.219357,0.11053,-0.146234,-0.385216,-0.437523,-0.455187,-0.464374,-0.375986,-0.251398,-0.238134,-0.150768,-0.079127,-0.014579,-0.014015,0.028594,0.181616,0.472971,0.309342,0.115134,0.169936,0.194851,0.190344],"s3":[0.204068,0.42023,0.564849,0.380648,0.031991,-0.284353,-0.342905,-0.37381,-0.403209,-0.318824,-0.194621,-0.193435,-0.102009,-0.038386,0.007556,-0.015905,0.008349,0.144244,0.362382,0.121302,-0.082771,-0.065265,-0.069835,-0.105353],"s4_fte":[0.335123,0.574812,0.632224,0.380022,0.047697,-0.223888,-0.22655,-0.211467,-0.212065,-0.06954,0.068459,0.004486,0.033193,0.054671,0.040172,-0.024918,-0.015254,0.083119,0.249613,0.032015,-0.112549,-0.058423,-0.062057,-0.097872],"s4_ft":[0.311523,0.546976,0.620298,0.374299,0.046289,-0.227124,-0.230934,-0.219592,-0.222974,-0.083606,0.051222,-0.012763,0.020135,0.045754,0.035686,-0.026433,-0.009253,0.096765,0.262557,0.039534,-0.106621,-0.051852,-0.051335,-0.087559]},"presets":[{"id":"zillow","label":"Zillow","date":"Dec. 3","sales_g":-0.054,"price_g":0.013,"price_measure":"home values (Zillow Home Value Index)","new_sales_g":null,"cpi_g":0.0260860555584603,"cpi_source":"Philadelphia Fed forecaster survey median of 2.4% from fourth quarter to fourth quarter, converted to an annual average","uses_spf":true,"in_median":true,"url":"https://www.zillow.com/research/2027-housing-market-predictions/","note":"Zillow's sales figure uses its own count of sales, not NAR's."},{"id":"realtor","label":"Realtor.com","date":"Dec. 2","sales_g":-0.029,"price_g":0.012,"price_measure":"median existing-home price","new_sales_g":null,"cpi_g":0.029,"cpi_source":"Realtor.com's own forecast; its release doesn't say how it is measured","uses_spf":false,"in_median":true,"url":"https://www.prnewswire.com/news-releases/realtorcom-2027-housing-forecast-market-balance-will-tilt-toward-buyers-but-affordability-expected-to-lag-302954559.html","note":""},{"id":"redfin","label":"Redfin","date":"Dec. 3","sales_g":0.015,"price_g":0,"price_measure":"median sale price","new_sales_g":null,"cpi_g":0.0260860555584603,"cpi_source":"Philadelphia Fed forecaster survey median of 2.4% from fourth quarter to fourth quarter, converted to an annual average","uses_spf":true,"in_median":true,"url":"https://www.redfin.com/news/housing-market-predictions-2027/","note":""},{"id":"mba","label":"MBA","date":"Nov. 17","sales_g":-0.0072,"price_g":-0.0191,"price_measure":"median existing-home price","new_sales_g":0.00305343511450373,"cpi_g":0.0285973577259735,"cpi_source":"MBA's forecast of 2.8% from fourth quarter to fourth quarter, converted to an annual average","uses_spf":false,"in_median":true,"url":"raw_data/mba_nov26_mortgfinforecast.pdf (MBA Mortgage Finance Forecast, Nov 17, 2026)","note":""},{"id":"fannie","label":"Fannie Mae","date":"Nov. 12","sales_g":-0.004,"price_g":0.006,"price_measure":"Fannie Mae home price index (fourth quarter to fourth quarter)","new_sales_g":0.00613496932515334,"cpi_g":0.0210561195034968,"cpi_source":"Fannie Mae's forecast of 1.6% from fourth quarter to fourth quarter, converted to an annual average","uses_spf":false,"in_median":true,"url":"https://www.fanniemae.com/media/document/pdf/housing-forecast-112026","note":"Fannie Mae's price forecast was last revised in October."}]};
+
+/* ---------- data ---------- */
+const YRS = D.years, N = YRS.length, EST = D.meta.est_year, START = YRS[0], LAST = N - 1;
+const BASEY = [2017, 2018, 2019];
+const baseIdx = YRS.map((y, i) => BASEY.includes(y) ? i : -1).filter(i => i >= 0);
+const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
+const bOf = arr => mean(baseIdx.map(i => arr[i]));
+const volReal = D.vol_nom.map((v, i) => v * D.cpi[LAST] / D.cpi[i]);       // 2026 dollars
+const agentsOf = m => m === "ft" ? D.agents_ft : D.agents_fte;
+const levels = m => [null, D.sales, D.vol_nom, volReal, volReal.map((v, i) => v / agentsOf(m)[i])];
+const pctOf = arr => { const b = bOf(arr); return arr.map(v => 100 * (v / b - 1)); };
+const LINES = {};
+["fte", "ft"].forEach(m => { const L = levels(m); LINES[m] = [null, pctOf(L[1]), pctOf(L[2]), pctOf(L[3]), pctOf(L[4])]; });
+// Consistency with the R build (same numbers, computed independently).
+(function(){ const c = D.check, chk = (a, b) => a.every((v, i) => Math.abs(v - 100 * b[i]) < 1e-3);
+  const ok = chk(LINES.fte[1], c.s1) && chk(LINES.fte[2], c.s2) && chk(LINES.fte[3], c.s3) && chk(LINES.fte[4], c.s4_fte) && chk(LINES.ft[4], c.s4_ft);
+  if (!ok) console.error("JS and R step values disagree"); else console.log("JS/R check passed"); })();
+
+const STEPNAME = [null, "Home sales", "Sales dollar volume", "After inflation", "Per agent, after inflation"];
+
+/* ---------- scenarios ---------- */
+const PRESETS = (D.presets || []).slice();
+const IN_MED = PRESETS.filter(p => p.in_median !== false);
+if (IN_MED.length >= 2) {
+  const med = a => { const s = a.slice().sort((x, y) => x - y), h = s.length >> 1; return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2; };
+  const out = PRESETS.filter(p => p.in_median === false).map(p => p.label);
+  PRESETS.unshift({ id: "median", label: "Median forecast", sales_g: med(IN_MED.map(p => p.sales_g)), price_g: med(IN_MED.map(p => p.price_g)),
+    cpi_g: med(IN_MED.map(p => p.cpi_g)),
+    note: "Median of the economists' forecasts shown, for home sales, prices and inflation separately" + (out.length ? " (" + out.join(", ") + "'s planning ranges left out)." : ".") });
+}
+const AG = D.meta.agent_paces;  // hold / bust / boom (decimals)
+/* 2027 from the 2026 base. Existing and new homes are grown separately so a
+   forecaster's own new-home sales figure (MBA, Fannie Mae) can be used; when it
+   has none (and for the sliders) new homes follow the existing-home rate. */
+function scenario(inp, m) {
+  const L = levels(m), a = agentsOf(m);
+  const gn = inp.gsn == null ? inp.gs : inp.gsn;
+  const exd = D.ex_dollars[LAST], nwd = D.vol_nom[LAST] - exd;
+  const v = [null, D.ex_sales[LAST] * (1 + inp.gs) + D.new_sales[LAST] * (1 + gn),
+             (exd * (1 + inp.gs) + nwd * (1 + gn)) * (1 + inp.gp), 0, 0];
+  v[3] = v[2] / (1 + inp.pi);                         // in 2026 dollars
+  v[4] = v[3] / (a[LAST] * (1 + inp.ga));
+  const pct = v.map((x, k) => k ? 100 * (x / bOf(L[k]) - 1) : null);
+  return { pct, lev: v, vsPrev: 100 * (v[4] / L[4][LAST] - 1) };
+}
+
+/* ---------- state ---------- */
+const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const S = { step: 0, mode: "fte", cmp: "base", preset: PRESETS.length ? PRESETS[0].id : "own",
+  inp: { gs: 0, gp: 0, pi: 0.025, ga: 0 }, year: EST, playing: false, reached: 0, token: 0 };
+S.inp.gsn = null;
+if (PRESETS.length) applyPreset(PRESETS[0].id, true);
+
+/* ---------- formatting ---------- */
+const sgn = (x, d = 0) => (x > 0.05 ? "+" : x < -0.05 ? "−" : "") + Math.abs(x).toFixed(d);
+const pct = (x, d = 0) => sgn(x, d) + "%";
+const pts = (x, d = 0) => sgn(x, d) + (+Math.abs(x).toFixed(d) === 1 ? " pt" : " pts");
+const cls = x => x > 0.05 ? "up" : x < -0.05 ? "down" : "";
+const span = (x, txt) => `<span class="${cls(x)}">${txt}</span>`;
+const money = x => x >= 1e12 ? "$" + (x / 1e12).toFixed(2) + " trillion" : x >= 1e9 ? "$" + (x / 1e9).toFixed(1) + " billion" : x >= 1e6 ? "$" + (x / 1e6).toFixed(2) + " million" : "$" + Math.round(x).toLocaleString();
+const num = x => x >= 1e6 ? (x / 1e6).toFixed(2) + " million" : Math.round(x / 1e3).toLocaleString() + ",000";
+const est = y => y === EST ? " (estimate)" : y > EST ? " (scenario)" : "";
+
+/* ---------- two views of every step ----------
+   "base": % vs. the 2017-19 average.  "yoy": % change from the year before.
+   Both use the same steps, ghost line, ribbons and animation. */
+const YRSY = YRS.slice(1);
+const LINESY = {};
+["fte", "ft"].forEach(m => { const L = levels(m);
+  LINESY[m] = [null, 1, 2, 3, 4].map(k => k ? L[k].slice(1).map((v, i) => 100 * (v / L[k][i] - 1)) : null); });
+const isYoy = () => S.cmp === "yoy";
+const XS = () => isYoy() ? YRSY : YRS;
+const LS = () => (isYoy() ? LINESY : LINES)[S.mode];
+const dp = () => isYoy() ? 1 : 0;                       // decimals shown
+const scenVal = inp => { const r = scenario(inp, S.mode); return isYoy() ? r.vsPrev : r.pct[4]; };
+const presetInp = p => ({ gs: p.sales_g, gsn: p.new_sales_g, gp: p.price_g, pi: p.cpi_g, ga: S.inp.ga });
+
+/* ---------- chart ---------- */
+const el = document.getElementById("chart");
+const chart = echarts.init(el, null, { renderer: "svg" });
+const gridOf = x0 => { const g = []; for (let k = 0; x0 + k * 0.05 <= EST + 1e-9; k++) g.push(+(x0 + k * 0.05).toFixed(2)); return g; };
+const GXB = gridOf(START), GXY = gridOf(START + 1);
+function interp(arr, xs, G) {
+  const n = xs.length, x0 = xs[0];
+  return G.map(x => { const j = Math.min(Math.floor(x - x0 + 1e-9), n - 2), f = x - x0 - j; return arr[j] * (1 - f) + arr[j + 1] * f; });
+}
+/* Ribbon = one quad per grid slice between the previous step's line (p) and the
+   new one (c), coloured by direction. A fixed number of quads lets ECharts morph
+   them: from zero height (p = c) to full as the main line moves. (ECharts' own
+   stacking can't be used: with two value axes it stacks the x values.) */
+function ribbon(prev, curr) {
+  const xs = XS(), G = isYoy() ? GXY : GXB, p = interp(prev, xs, G), c = interp(curr, xs, G), out = [];
+  for (let i = 0; i < G.length - 1; i++) out.push([G[i], p[i], c[i], G[i + 1], p[i + 1], c[i + 1]]);
+  return out;
+}
+function renderQuad(params, api) {
+  const x0 = api.value(0), p0 = api.value(1), c0 = api.value(2), x1 = api.value(3), p1 = api.value(4), c1 = api.value(5);
+  const up = (c0 + c1) >= (p0 + p1);
+  return { type: "polygon", transition: ["shape"],
+    shape: { points: [api.coord([x0, p0]), api.coord([x1, p1]), api.coord([x1, c1]), api.coord([x0, c0])] },
+    style: { fill: up ? "rgba(10,132,255,0.22)" : "rgba(255,10,10,0.16)", stroke: null } };
+}
+const lineData = arr => XS().map((y, i) => ({ value: [y, arr[i]], symbol: y === EST ? "emptyCircle" : "none", symbolSize: 9 }));
+/* Fixed y frame per view (all steps and every preset), so axes don't jump mid-animation. */
+function rangeOf(lines, extra, step) {
+  let lo = Infinity, hi = -Infinity;
+  [1, 2, 3, 4].forEach(k => lines[k].forEach(v => { lo = Math.min(lo, v); hi = Math.max(hi, v); }));
+  extra.forEach(v => { lo = Math.min(lo, v); hi = Math.max(hi, v); });
+  return [Math.floor((lo - step / 4) / step) * step, Math.ceil((hi + step / 4) / step) * step];
+}
+const YRB = rangeOf(LINES.fte, PRESETS.map(p => scenario(presetInp(p), "fte").pct[4]), 20);
+const YRY = rangeOf(LINESY.fte, PRESETS.map(p => scenario(presetInp(p), "fte").vsPrev), 10);
+const narrow = () => el.clientWidth < 560;
+/* Year labels every 2 years (4 on phones), plus the last year shown; at step 5
+   the 2026 label gives way to 2027 so the two don't collide. */
+function xLabel(v) {
+  const every = narrow() ? 4 : 2, last = S.step === 5 ? EST + 1 : EST, x0 = XS()[0];
+  if (v === last) return String(v);
+  if (S.step === 5 && v === EST) return "";
+  return (v - x0) % every === 0 && last - v >= (narrow() ? 2.5 : 1.5) ? String(v) : "";
+}
+const DUR = reduce ? 0 : 1200, MERGE = reduce ? 0 : 600;
+function scenLabel(v) {
+  const p = PRESETS.find(q => q.id === S.preset);
+  const who = p ? (p.id === "median" ? "Median forecast" : p.label + " forecast") : "Your scenario";
+  const d = dp(), where = isYoy() ? String(EST) : "pre-pandemic levels";
+  if (Math.abs(v) < 0.05) return who + ":\nabout even with\n" + where;
+  return who + ":\n" + Math.abs(v).toFixed(d) + "% " + (v < 0 ? "below" : "above") + "\n" + where;
+}
+
+function baseOption() {
+  return {
+    animationDurationUpdate: DUR, animationEasingUpdate: "cubicInOut", animationDuration: reduce ? 0 : 1400,
+    textStyle: { fontFamily: "Libre Franklin, Helvetica Neue, Arial, sans-serif" },
+    grid: { left: 52, right: narrow() ? 30 : 150, top: 26, bottom: 34 },
+    tooltip: { trigger: "axis", axisPointer: { type: "line", lineStyle: { color: "#c3c9dc" } }, confine: true,
+      backgroundColor: "#fff", borderColor: "#d6dbe8", textStyle: { color: "#1b1f3b", fontSize: 12 }, formatter: tip },
+    xAxis: { type: "value", min: START, max: EST, interval: 1, axisLabel: { formatter: xLabel, color: "#5b6180", showMinLabel: true, showMaxLabel: true },
+      axisLine: { lineStyle: { color: "#c3c9dc" } }, splitLine: { show: false }, axisTick: { show: true } },
+    yAxis: { type: "value", min: YRB[0], max: YRB[1], interval: 20, name: "% vs. 2017–19 average", nameLocation: "end",
+      nameTextStyle: { color: "#5b6180", fontSize: 11, align: "left" },
+      axisLabel: { formatter: v => (v > 0 ? "+" : "") + v + "%", color: "#5b6180" }, splitLine: { lineStyle: { color: "#eef0f6" } } },
+    series: [
+      { id: "frame", type: "line", data: [[START, 0], [EST + 1, 0]], symbol: "none", lineStyle: { opacity: 0 }, silent: true, z: 0, tooltip: { show: false },
+        markArea: { silent: true, itemStyle: { color: "rgba(22,26,72,0.05)" }, label: { color: "#8a90ab", fontSize: 10.5, position: "insideTop" },
+          data: [[{ xAxis: 2016.6, name: "2017–19" }, { xAxis: 2019.4 }]] },
+        markLine: { silent: true, symbol: "none", lineStyle: { color: "#8b90a8", width: 1, type: "solid" }, label: { show: false }, data: [{ yAxis: 0 }] } },
+      { id: "ribbon", type: "custom", data: [], renderItem: renderQuad, silent: true, z: 1,
+        dimensions: ["x0", "p0", "c0", "x1", "p1", "c1"], encode: { x: [0, 3], y: [1, 2, 4, 5] }, tooltip: { show: false } },
+      { id: "ghost", type: "line", data: [], symbol: "none", silent: true, z: 2,
+        itemStyle: { color: "#9aa3bd" }, lineStyle: { color: "#9aa3bd", width: 2, type: "dashed", opacity: 0 } },
+      { id: "main", type: "line", data: [], z: 4, lineStyle: { color: "#0a84ff", width: 3 }, itemStyle: { color: "#0a84ff", borderWidth: 2 },
+        emphasis: { disabled: true },
+        endLabel: { show: !narrow(), color: "#0a84ff", fontWeight: 600, fontSize: 12, distance: 8, formatter: p => endLabel(p) } },
+      { id: "annot", type: "scatter", data: [], symbolSize: 0, silent: true, z: 5,
+        label: { show: true, position: "left", distance: 10, fontSize: 12, fontWeight: 700, formatter: p => p.data.txt,
+          backgroundColor: "rgba(255,255,255,0.88)", padding: [2, 4], borderRadius: 2 } },
+      { id: "scen-line", type: "line", data: [], symbol: "none", z: 3, lineStyle: { color: "#0a84ff", width: 2.5, type: "dashed" } },
+      { id: "scen-dots", type: "scatter", data: [], z: 4, symbolSize: 8, itemStyle: { color: "#b8bfd6" } },
+      { id: "scen-sel", type: "scatter", data: [], z: 6, symbolSize: 12, itemStyle: { color: "#0a84ff", borderColor: "#fff", borderWidth: 2 },
+        label: { show: true, position: "right", fontWeight: 700, color: "#0a84ff", fontSize: 12, lineHeight: 15, formatter: p => scenLabel(p.value[1]),
+          backgroundColor: "rgba(255,255,255,0.88)", padding: [2, 4], borderRadius: 2 } }
+    ]
+  };
+}
+chart.setOption(baseOption());
+
+function endLabel(p) {
+  const k = Math.min(S.step, 4) || 1;
+  return STEPNAME[k] + "\n" + pct(p.value[1], dp());
+}
+
+/* Years whose smoothed agent count equals the year before's (the 2025 and 2026
+   averages share the 2024-26 window), so no agent-count change is measured. */
+const sameWindow = y => { const i = YRS.indexOf(y); return i > 0 && D.agent_window[i] === D.agent_window[i - 1]; };
+
+/* State k (1-4): line = step k, ghost + ribbon = step k-1 -> k. Step 5: line = step 4 + scenario. */
+function lineState(k, opts = {}) {
+  const L = LS(), xs = XS(), last = xs.length - 1, cur = L[Math.min(k, 4)];
+  const showGhost = k >= 2 && k <= 4 && !opts.merged;
+  const prev = showGhost ? L[k - 1] : cur;
+  const ann = [];
+  if (showGhost) {
+    const d = cur[last] - prev[last], what = ["", "", "Prices", "Inflation", "Agent count"][k];
+    const txt = (k === 4 && isYoy() && sameWindow(EST)) ? "Agent count: no change assumed*" : what + " " + pts(d, dp());
+    ann.push({ value: [EST, (cur[last] + prev[last]) / 2], txt, label: { color: Math.abs(d) < 0.05 ? "#5b6180" : d > 0 ? "#0a6fd6" : "#c81e1e" } });
+  }
+  const sc = k === 5 ? scenSeries() : { line: [], dots: [], sel: [] };
+  const YR = isYoy() ? YRY : YRB;
+  return {
+    xAxis: { min: xs[0], max: k === 5 ? EST + 1 : EST },
+    yAxis: { min: YR[0], max: YR[1], interval: isYoy() ? 10 : 20, name: isYoy() ? "% change from the year before" : "% vs. 2017–19 average" },
+    series: [
+      { id: "frame", markArea: { data: isYoy() ? [] : [[{ xAxis: 2016.6, name: "2017–19" }, { xAxis: 2019.4 }]] } },
+      { id: "ribbon", data: ribbon(prev, cur) },
+      { id: "ghost", data: lineData(prev), lineStyle: { opacity: showGhost ? 1 : 0 } },
+      { id: "main", data: lineData(cur), endLabel: { show: !narrow() && k !== 5 } },
+      { id: "annot", data: ann },
+      { id: "scen-line", data: sc.line }, { id: "scen-dots", data: sc.dots },
+      { id: "scen-sel", data: sc.sel, label: narrow() ? { position: "top", align: "right", offset: [8, -2] } : { position: "right", align: "left", offset: [0, 0] } }
+    ]
+  };
+}
+function scenSeries() {
+  const L4 = LS()[4], v = scenVal(S.inp);
+  const dots = PRESETS.filter(p => p.id !== "median").map(p => ({ value: [EST + 1, scenVal(presetInp(p))], name: p.label }));
+  return { line: [[EST, L4[L4.length - 1]], [EST + 1, v]], dots, sel: [{ value: [EST + 1, v] }] };
+}
+
+/* Year-over-year contributions (percentage points) that add up to the net change:
+   c1 = sales y/y; c2..c4 = how much each added component changed the y/y. Used by the tally. */
+function yoyParts(m, withScen) {
+  const L = levels(m).slice();
+  const yrs = YRS.slice();
+  if (withScen) { const r = scenario(S.inp, m); for (let k = 1; k <= 4; k++) L[k] = L[k].concat([r.lev[k]]); yrs.push(EST + 1); }
+  const out = [];
+  for (let i = 1; i < yrs.length; i++) {
+    const g = [null, 1, 2, 3, 4].map(k => k ? 100 * (L[k][i] / L[k][i - 1] - 1) : null);
+    out.push({ year: yrs[i], c: [g[1], g[2] - g[1], g[3] - g[2], g[4] - g[3]], net: g[4] });
+  }
+  return out;
+}
+
+/* ---------- tooltip ---------- */
+function tip(params) {
+  if (!params || !params.length) return "";
+  const xmax = S.step === 5 ? EST + 1 : EST;
+  const y = Math.max(XS()[0], Math.min(xmax, Math.round(params[0].axisValue)));
+  const rows = [];
+  const add = (k, v) => rows.push(`<tr><td style="color:#5b6180;padding-right:12px">${k}</td><td style="text-align:right;font-weight:600">${v}</td></tr>`);
+  if (y > EST) {
+    const r = scenario(S.inp, S.mode);
+    add("Real revenue per agent vs. " + EST, pct(r.vsPrev, 1)); add("vs. 2017–19", pct(r.pct[4], 1));
+    return `<b>2027 (scenario)</b><table>${rows.join("")}</table>`;
+  }
+  const i = YRS.indexOf(y), k = Math.max(1, Math.min(S.step, 4)), Lb = LINES[S.mode], lev = levels(S.mode);
+  const yo = i > 0 ? 100 * (lev[k][i] / lev[k][i - 1] - 1) : null;
+  if (isYoy()) { if (yo != null) add(STEPNAME[k] + ", change from " + (y - 1), pct(yo, 1)); add("vs. 2017–19 average", pct(Lb[k][i])); }
+  else { add(STEPNAME[k] + " vs. 2017–19", pct(Lb[k][i])); if (yo != null) add("Change from " + (y - 1), pct(yo, 1)); }
+  if (k === 4 && sameWindow(y)) rows.push(`<tr><td colspan="2" style="color:#5b6180;font-size:11px;padding-top:3px">*No change in the agent count is assumed from ${y - 1} to ${y}.</td></tr>`);
+  rows.push('<tr><td colspan="2" style="border-top:1px solid #eef0f6;padding-top:3px"></td></tr>');
+  add("Homes sold", num(D.sales[i]));
+  if (k >= 4) add("Agents (full-time equivalent)", num(agentsOf(S.mode)[i]) + " (" + D.agent_window[i] + " avg.)");
+  return `<b>${y}${est(y)}</b><table>${rows.join("")}</table>`;
+}
+
+/* ---------- captions ---------- */
+function whatsNext() {
+  const r = scenario(S.inp, S.mode), p = PRESETS.find(q => q.id === S.preset);
+  const who = p ? (p.id === "median" ? "Using <b>the median forecast</b>" : "Using <b>" + p.label + "</b>'s forecasts") : "With <b>your own assumptions</b>";
+  const yo = r.vsPrev, bs = r.pct[4];
+  const yoTxt = Math.abs(yo) < 0.05 ? "about the same as this year" : `${span(yo, Math.abs(yo).toFixed(1) + "%")} ${yo < 0 ? "lower" : "higher"} than this year`;
+  const bsTxt = Math.abs(bs) < 0.05 ? "about even with pre-pandemic levels" : `${span(bs, Math.abs(bs).toFixed(1) + "%")} ${bs < 0 ? "below" : "above"} pre-pandemic levels`;
+  return `What's next? ${who}, real revenue per agent in 2027 would be ${yoTxt}, and ${bsTxt}.`;
+}
+/* Wording helpers shared by every caption (the "2027?" style, Houston, Dec 8). */
+const vsBaseWords = (x, d) => Math.abs(x) < 0.05 ? "about even with pre-pandemic levels"
+  : `${span(x, Math.abs(x).toFixed(d) + "%")} ${x < 0 ? "below" : "above"} pre-pandemic levels`;
+const vsYearWords = (x, d, yr) => Math.abs(x) < 0.05 ? `about the same as in ${yr}`
+  : `${span(x, Math.abs(x).toFixed(d) + "%")} ${x < 0 ? "lower" : "higher"} than in ${yr}`;
+const ppWords = (x, d) => { const t = Math.abs(x).toFixed(d); return `${t} percentage point${+t === 1 ? "" : "s"}`; };
+function caption() {
+  const k = S.step;
+  if (k === 0) return "Press <b>Play</b> to build the chart step by step, or jump to any step.";
+  if (k === 5) return whatsNext();
+  const yo = isYoy(), L = yo ? LINESY[S.mode] : LINES[S.mode], j = L[1].length - 1, py = EST - 1, d = yo ? 1 : 0;
+  const vs = x => yo ? vsYearWords(x, 1, py) : vsBaseWords(x, 1);
+  const pr = L[2][j] - L[1][j], inf = L[3][j] - L[2][j];
+  const agents = `the equivalent of about <b>${num(agentsOf(S.mode)[LAST])}</b> full-time agents`;
+  if (k === 1) {
+    const v = L[1][j];
+    const rel = yo ? (Math.abs(v) < 0.05 ? `about as many as in ${py}` : `${span(v, Math.abs(v).toFixed(1) + "% " + (v < 0 ? "fewer" : "more"))} than in ${py}`) : vsBaseWords(v, 1);
+    return `Start with home sales. About <b>${num(D.sales[LAST])}</b> homes were on track to sell in ${EST}, ${rel}.`;
+  }
+  if (k === 2) {
+    const added = `prices ${pr >= 0 ? "added" : "subtracted"} ${span(pr, ppWords(pr, d))}`;
+    return yo ? `Multiply by how much they sold for. The dollar value of ${EST} sales was ${vs(L[2][j])} — ${added}.`
+              : `Multiply by how much they sold for. ${pr >= 0 ? "Higher prices lifted" : "Lower prices pulled"} the dollar value of ${EST} sales to ${vs(L[2][j])} — ${added}.`;
+  }
+  if (k === 3) {
+    const tail = pr > 0 ? (Math.abs(inf) <= pr ? " from price gains" : ", more than price gains added") : "";
+    return `Adjust for inflation. In ${EST} dollars, sales volume was ${vs(L[3][j])} — inflation wiped out ${span(inf, ppWords(inf, d))} of revenue${tail}.`;
+  }
+  return `Split it among agents. With ${agents}, the commission slice per agent in ${EST} was ${vs(L[4][j])}, assuming commission rates held roughly steady.` +
+    (yo && sameWindow(EST) ? ` Agent counts are three-year averages, so no change is assumed from ${py} to ${EST}.` : "");
+}
+
+/* ---------- tally ---------- */
+function tally() {
+  const xmax = S.step === 5 ? EST + 1 : EST;
+  S.year = Math.max(START, Math.min(xmax, S.year));
+  const y = S.year;
+  document.getElementById("tyear").textContent = y + (y === EST ? " (estimate)" : y > EST ? " (scenario)" : "");
+  let v;
+  if (y > EST) { const r = scenario(S.inp, S.mode); v = [null, r.pct[1], r.pct[2], r.pct[3], r.pct[4]]; }
+  else { const i = YRS.indexOf(y), L = LINES[S.mode]; v = [null, L[1][i], L[2][i], L[3][i], L[4][i]]; }
+  const base = [v[1], v[2] - v[1], v[3] - v[2], v[4] - v[3], v[4]];
+  const P = yoyParts(S.mode, S.step === 5).find(p => p.year === y);
+  const yoy = P ? [P.c[0], P.c[1], P.c[2], P.c[3], P.net] : null;
+  const shown = Math.max(1, Math.min(S.step, 4));
+  const note = document.getElementById("tally-note"), na = S.step >= 4 && !!P && sameWindow(y);
+  note.hidden = !na;
+  if (na) note.textContent = "*Agent counts are three-year averages; no change is assumed from " + (y - 1) + " to " + y + ", as data for this year is not yet complete.";
+  document.querySelectorAll("#tally tbody tr").forEach((tr, j) => {
+    const row = j + 1, vis = row === 5 ? S.step >= 4 : row <= shown;
+    tr.classList.toggle("hide", !vis);
+    const tds = tr.querySelectorAll("td");
+    const isPct = row === 1 || row === 5;
+    // Year over year first, then vs. the 2017-19 average (Houston, Dec 8).
+    tds[1].innerHTML = !yoy ? "—" : (row === 4 && sameWindow(y)) ? "n/a*"
+      : `<span class="${yoy[j] > 0.05 ? "pos" : yoy[j] < -0.05 ? "neg" : ""}">${isPct ? pct(yoy[j], 1) : pts(yoy[j], 1)}</span>`;
+    tds[2].innerHTML = `<span class="${base[j] > 0.05 ? "pos" : base[j] < -0.05 ? "neg" : ""}">${isPct ? pct(base[j]) : pts(base[j])}</span>`;
+  });
+}
+
+/* ---------- scenario panel ---------- */
+function applyPreset(id, silent) {
+  const p = PRESETS.find(q => q.id === id); if (!p) return;
+  S.preset = id; S.inp.gs = p.sales_g; S.inp.gp = p.price_g; S.inp.pi = p.cpi_g; S.inp.gsn = p.new_sales_g == null ? null : p.new_sales_g;
+  if (!silent) refresh(false);
+}
+function scenPanel() {
+  const chips = document.getElementById("chips");
+  if (!chips.children.length) {
+    PRESETS.concat([{ id: "own", label: "Your own" }]).forEach(p => {
+      const b = document.createElement("button"); b.className = "chip"; b.textContent = p.label; b.dataset.id = p.id;
+      b.addEventListener("click", () => { if (p.id === "own") { S.preset = "own"; refresh(false); } else applyPreset(p.id); });
+      chips.appendChild(b);
+    });
+    const mini = document.getElementById("agent-mini");
+    [["hold", "Hold steady", AG.hold], ["bust", "Shrink like 2007–11", AG.bust], ["boom", "Grow like 2012–19", AG.boom]].forEach(([id, t, g]) => {
+      const b = document.createElement("button"); b.textContent = t + " (" + pct(100 * g, 1) + "/yr)"; b.dataset.g = g;
+      if (id === "hold") b.textContent = t;
+      b.addEventListener("click", () => { S.inp.ga = g; refresh(false); }); mini.appendChild(b);
+    });
+  }
+  chips.querySelectorAll(".chip").forEach(b => b.classList.toggle("active", b.dataset.id === S.preset));
+  document.querySelectorAll("#agent-mini button").forEach(b => b.classList.toggle("active", Math.abs(+b.dataset.g - S.inp.ga) < 1e-6));
+  const set = (id, val, txt) => { document.getElementById("s-" + id).value = val; document.getElementById("v-" + id).textContent = txt; };
+  set("gs", (100 * S.inp.gs).toFixed(1), pct(100 * S.inp.gs, 1)); set("gp", (100 * S.inp.gp).toFixed(1), pct(100 * S.inp.gp, 1));
+  set("pi", (100 * S.inp.pi).toFixed(1), (100 * S.inp.pi).toFixed(1) + "%"); set("ga", (100 * S.inp.ga).toFixed(1), pct(100 * S.inp.ga, 1));
+  const r = scenario(S.inp, S.mode);
+  const ro = (id, x, d) => { const e = document.getElementById(id); e.textContent = pct(x, d); e.style.color = x > 0.05 ? "#0a6fd6" : x < -0.05 ? "#c81e1e" : "#1b1f3b"; };
+  ro("ro-prev", r.vsPrev, 1); ro("ro-base", r.pct[4], 1);
+  const p = PRESETS.find(q => q.id === S.preset);
+  const agentTxt = Math.abs(S.inp.ga) < 1e-9 ? "agent count held at the 2026 level" : "agent count " + pct(100 * S.inp.ga, 1);
+  document.getElementById("scen-note").innerHTML = p
+    ? (p.id === "median" ? p.note : `Inman scenario using ${p.label}'s forecasts (released ${p.date}): existing-home sales ${pct(100 * p.sales_g, 1)}${p.new_sales_g == null ? "" : ", new-home sales " + pct(100 * p.new_sales_g, 1)}, ${p.price_measure} ${pct(100 * p.price_g, 1)}; inflation ${(100 * p.cpi_g).toFixed(1)}% (${p.cpi_source}). ${p.note ? p.note + " " : ""}`) + ` ${cap(agentTxt)}. Forecasters' changes are applied to Inman's 2026 estimate; they did not forecast agent revenue.`
+    : `Your own assumptions, with the ${agentTxt}.`;
+}
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+["gs", "gp", "pi", "ga"].forEach(id => document.getElementById("s-" + id).addEventListener("input", e => {
+  S.inp[id] = +e.target.value / 100; if (id !== "ga") { S.preset = "own"; S.inp.gsn = null; } refresh(false);
+}));
+
+/* ---------- rendering pipeline: every state change goes through refresh() ---------- */
+function render(animate) {
+  const opt = lineState(Math.max(S.step, 1));
+  // Switching between the two views changes the x range and point count, so it
+  // redraws instantly rather than morphing; step changes within a view animate.
+  const switched = S.lastCmp !== undefined && S.lastCmp !== S.cmp; S.lastCmp = S.cmp;
+  opt.animationDurationUpdate = (!animate || switched) ? 0 : DUR;
+  chart.setOption(opt);
+}
+function refresh(animate) {
+  render(animate);
+  document.getElementById("caption").innerHTML = caption();
+  document.querySelectorAll(".step").forEach(b => { const n = +b.dataset.step;
+    b.classList.toggle("active", n === S.step); b.classList.toggle("done", n < S.step || n <= S.reached);
+    b.classList.toggle("playing", S.playing && n === S.step); b.setAttribute("aria-selected", n === S.step); });
+  document.getElementById("scenario").classList.toggle("hide", S.step < 5);
+  document.querySelectorAll("#cmp-seg button").forEach(b => b.classList.toggle("active", b.dataset.cmp === S.cmp));
+  document.getElementById("back").disabled = S.step <= 1;
+  document.getElementById("next").disabled = S.step >= 5;
+  document.getElementById("playbtn").textContent = S.playing ? "❚❚ Pause" : (S.step >= 5 ? "↺ Replay" : "▶ Play");
+  tally();
+  if (S.step >= 5) scenPanel();
+  if (window.__inmanEmbedSend) window.__inmanEmbedSend();
+}
+
+/* Step transitions. Forward by one through steps 2-4: first merge the previous
+   ghost and ribbon into the line, then morph to the new step with a fresh ghost. */
+function goTo(k, fromPlay) {
+  k = Math.max(1, Math.min(5, k));
+  const tok = ++S.token, prev = S.step;
+  if (!fromPlay) { S.playing = false; clearTimeout(S.timer); }
+  S.reached = Math.max(S.reached, k);
+  if (k === 5 && prev !== 5) S.year = EST + 1;      // tally shows the scenario year
+  if (k === prev + 1 && prev >= 1 && !reduce) {
+    if (prev >= 2) {                       // merge
+      const o = lineState(prev, { merged: true }); o.animationDurationUpdate = MERGE; chart.setOption(o);
+      setTimeout(() => { if (tok !== S.token) return; S.step = k; refresh(true); }, MERGE + 40);
+      return;
+    }
+  }
+  S.step = k; refresh(true);
+}
+const DWELL = 4300;
+function playFrom(k) {
+  S.playing = true;
+  document.documentElement.style.setProperty("--dwell", (DWELL / 1000) + "s");
+  const tick = () => {
+    if (!S.playing) return;
+    if (S.step >= 5) { S.playing = false; refresh(false); return; }
+    goTo(S.step + 1, true);
+    S.timer = setTimeout(tick, DWELL);
+  };
+  if (k) { goTo(k, true); S.timer = setTimeout(tick, DWELL); } else tick();
+}
+document.querySelectorAll(".step").forEach(b => b.addEventListener("click", () => goTo(+b.dataset.step)));
+document.getElementById("back").addEventListener("click", () => goTo(S.step - 1));
+document.getElementById("next").addEventListener("click", () => goTo(S.step + 1));
+document.getElementById("playbtn").addEventListener("click", () => {
+  if (S.playing) { S.playing = false; clearTimeout(S.timer); refresh(false); }
+  else if (S.step >= 5) { S.step = 0; playFrom(1); }
+  else playFrom(S.step ? 0 : 1);
+});
+document.querySelectorAll("#cmp-seg button").forEach(b => b.addEventListener("click", () => { S.cmp = b.dataset.cmp; refresh(true); }));
+document.getElementById("yprev").addEventListener("click", () => { S.year--; refresh(false); });
+document.getElementById("ynext").addEventListener("click", () => { S.year++; refresh(false); });
+chart.getZr().on("click", e => {
+  const p = chart.convertFromPixel({ gridIndex: 0 }, [e.offsetX, e.offsetY]);
+  if (p && isFinite(p[0])) { S.year = Math.round(p[0]); refresh(false); }
+});
+window.addEventListener("resize", () => { chart.resize(); chart.setOption({ grid: { right: narrow() ? 30 : 150 } }); render(false); });
+
+/* "every series runs through October" when they all end in the same month; otherwise list them. */
+function throughText(t) {
+  const items = [["existing-home sales", t.existing_sales], ["existing-home prices", t.existing_price], ["new-home sales", t.new_homes], ["CPI", t.cpi], ["agent counts", t.cps]];
+  const months = [...new Set(items.map(x => x[1]))];
+  if (months.length === 1) return "every series runs through " + months[0];
+  return items.map(x => x[0] + " through " + x[1]).join(", ").replace(/, ([^,]*)$/, " and $1");
+}
+
+/* ---------- footer ---------- */
+(function foot() {
+  const names = PRESETS.filter(p => p.id !== "median").map(p => p.label);
+  // Zillow data are part of the main series (2020-22 price bridge), so the Zillow
+  // attribution is always required, whatever presets ship.
+  const others = ["National Association of Realtors", "U.S. Census Bureau", "U.S. Bureau of Labor Statistics"].concat(names.filter(n => n !== "Zillow"))
+    .concat(PRESETS.some(p => p.uses_spf) ? ["Federal Reserve Bank of Philadelphia"] : []);
+  document.getElementById("credit").textContent = "Data provided by Zillow Group, " + others.join(", ") + " | Visualized by Inman with AI assistance";
+  const m = D.meta, t = m.through;
+  document.getElementById("method").innerHTML = [
+    `<b>Home sales</b> are NAR existing-home sales plus Census new-home sales. <b>Dollar volume</b> multiplies existing sales by NAR's average sale price and adds the value of new-home sales from Census's average price. NAR changed how it calculates its average in 2021 and published no 2021 figure on the new basis, so the change from 2020 to 2022 comes from Zillow's average sale price, from deed records. Other reasonable ways to bridge that gap put ${EST} between ${pct(m.sens.price_bridge_range_2026[0] * 100)} and ${pct(m.sens.price_bridge_range_2026[1] * 100)} on the last step. Dollars are in ${EST} terms.`,
+    `<b>Agents</b> come from the Current Population Survey, the federal survey behind the unemployment rate: people whose main job is real estate broker or sales agent, a category that also includes leasing agents and new-home sales staff. Part-timers count as roughly half an agent: in Census data (American Community Survey, ${m.pt_ratio_years}), year-round part-time agents earned about half what full-timers did, and each year uses its own weight (${m.pt_w_range[0].toFixed(2)}–${m.pt_w_range[1].toFixed(2)} after three-year smoothing). People whose hours vary are classed by the hours they worked the survey week. Counts are averaged over three years (${YRS[LAST]} uses ${D.agent_window[LAST]}) because the survey interviews only about 300 agents a month.`,
+    `<b>The last step</b> reads as commission revenue per agent only if average commission rates held roughly steady. A 2025 Federal Reserve study found buyer-agent rates drifted down only modestly over decades, from about 3% in the late 1990s to about 2.7% by 2022–23; how much they moved after the 2024 NAR settlement isn't yet clear in public data. Each 1% decline in the average rate since 2017–19 would lower the last step by about 1%.`,
+    `<b>Brokerage splits</b> aren't counted: the last step measures commissions before the brokerage takes its cut. Agents' share of the split has been widely reported to have grown in recent years, with the rise of high-split brokerages such as eXp and Real and competition for top agents. If so, what agents keep compares better with 2017–19 than this line shows, but there are no consistent data on splits to adjust for it. Agents' expenses aren't counted either.`,
+    `<b>Inflation</b> is measured with the consumer price index (CPI-U). Other measures of inflation rose less, and would put ${EST} at ${pct(m.sens.other_deflators_2026[0] * 100)} to ${pct(m.sens.other_deflators_2026[1] * 100)} instead (compared on the same months).`,
+    `<b>${EST} is an estimate</b>: ${throughText(t)}; the remaining months are filled with the same months of ${EST - 1}, adjusted by each series' change over its latest three months.`,
+    `<b>2027 scenarios</b> apply each forecaster's predicted percentage changes to Inman's ${EST} estimate. Forecasters measure prices differently (noted with each); none forecast agent revenue. Where a forecaster publishes no inflation forecast, the Philadelphia Fed's Survey of Professional Forecasters median is used. ${m.presets_note || ""}`,
+    `<b>Why no local view?</b> The federal surveys that count agents are too small to measure most metro areas reliably.`
+  ].map(s => "<p>" + s + "</p>").join("");
+  document.getElementById("method-details").addEventListener("toggle", () => window.__inmanEmbedSend && window.__inmanEmbedSend());
+})();
+
+/* ---------- intro: numbers computed from the data so a refresh can't leave it stale ---------- */
+(function dek() {
+  // Houston's wording (Dec 8); only the sales figure is computed, so a data refresh can't leave it stale.
+  const s26 = LINES.fte[1][LAST];
+  document.getElementById("dek").textContent = `Home sales in ${EST} are on track to underperform pre-pandemic averages by about ${Math.abs(Math.round(s26))} percent, ` +
+    `about as low as in the aftermath of the 2007 housing crash. But mostly resilient price gains have softened the blow for many agents, ` +
+    `even after taking inflation into account. See how different forecasts for 2027 affect the bottom line for the average agent.`;
+})();
+
+/* ---------- start ---------- */
+refresh(false);
+S.step = 1; S.reached = 1; refresh(true);
+if (!reduce && "IntersectionObserver" in window) {
+  let started = false;
+  const io = new IntersectionObserver(es => { es.forEach(e => {
+    if (e.isIntersecting && !started) { started = true; io.disconnect(); setTimeout(() => { if (S.step === 1 && !S.playing) playFrom(0); }, 1500); }
+  }); }, { threshold: 0.5 });
+  io.observe(el);
+}
+
+/* ---------- embed height (reference: viz/holiday-effect/index.html) ---------- */
+function initEmbedHeight(){
+  if(!document.documentElement.classList.contains('embed')) return;
+  let last=0, raf=0;
+  const send=()=>{ const h=Math.ceil(document.documentElement.getBoundingClientRect().height);
+    if(h && Math.abs(h-last)>1){ last=h; try{ window.parent.postMessage({type:'inman-embed-height',height:h},'*'); }catch(e){} } };
+  const schedule=()=>{ cancelAnimationFrame(raf); raf=requestAnimationFrame(send); };
+  window.addEventListener('resize',schedule);
+  if(window.ResizeObserver) new ResizeObserver(schedule).observe(document.body);
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(send);
+  [0,300,800,1800,3000].forEach(ms=>setTimeout(send,ms));
+  window.__inmanEmbedSend = send;   // direct call, not via rAF (lazy iframes throttle rAF)
+  send();
+}
+initEmbedHeight();
+})();
+</script>
+</body>
+</html>
