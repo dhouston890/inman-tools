@@ -387,6 +387,11 @@ const sameWindow = y => { const i = YRS.indexOf(y); return i > 0 && D.agent_wind
 
 /* State k (1-4): line = step k, ghost + ribbon = step k-1 -> k. Step 5: line = step 4 + scenario. */
 function lineState(k, opts = {}) {
+  if (k === 0) {   // before the first draw: axes and baseline band only
+    const YR0 = isYoy() ? YRY : YRB;
+    return { xAxis: { min: XS()[0], max: EST }, yAxis: { min: YR0[0], max: YR0[1], interval: isYoy() ? 10 : 20 },
+      series: ["ribbon", "ghost", "main", "annot", "scen-line", "scen-dots", "scen-sel"].map(id => ({ id, data: [] })) };
+  }
   const L = LS(), xs = XS(), last = xs.length - 1, cur = L[Math.min(k, 4)];
   const showGhost = k >= 2 && k <= 4 && !opts.merged;
   const prev = showGhost ? L[k - 1] : cur;
@@ -566,7 +571,7 @@ const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
 /* ---------- rendering pipeline: every state change goes through refresh() ---------- */
 function render(animate) {
-  const opt = lineState(Math.max(S.step, 1));
+  const opt = lineState(S.step);
   // Switching between the two views changes the x range and point count, so it
   // redraws instantly rather than morphing; step changes within a view animate.
   const switched = S.lastCmp !== undefined && S.lastCmp !== S.cmp; S.lastCmp = S.cmp;
@@ -606,25 +611,29 @@ function goTo(k, fromPlay) {
   }
   S.step = k; refresh(true);
 }
-const DWELL = 4300;
-function playFrom(k) {
+const DWELL = 4300;                        // time per step while playing (transition + hold)
+const DRAW = reduce ? 0 : 1400;            // first draw of the home-sales line (animationDuration)
+const FIRST = DRAW + (DWELL - DUR);        // step 1: the draw, then the same hold later steps get
+const setDwell = ms => document.documentElement.style.setProperty("--dwell", (ms / 1000) + "s");
+function playFrom(k, firstDelay) {
   S.playing = true;
-  document.documentElement.style.setProperty("--dwell", (DWELL / 1000) + "s");
   const tick = () => {
     if (!S.playing) return;
     if (S.step >= 5) { S.playing = false; refresh(false); return; }
-    goTo(S.step + 1, true);
+    setDwell(DWELL); goTo(S.step + 1, true);
     S.timer = setTimeout(tick, DWELL);
   };
-  if (k) { goTo(k, true); S.timer = setTimeout(tick, DWELL); } else tick();
+  if (k) { setDwell(firstDelay || DWELL); goTo(k, true); S.timer = setTimeout(tick, firstDelay || DWELL); } else tick();
 }
+/* Start (or restart) from a blank chart so the home-sales line draws in view. */
+function playFromStart() { clearTimeout(S.timer); S.token++; S.step = 0; refresh(false); playFrom(1, FIRST); }
 document.querySelectorAll(".step").forEach(b => b.addEventListener("click", () => goTo(+b.dataset.step)));
 document.getElementById("back").addEventListener("click", () => goTo(S.step - 1));
 document.getElementById("next").addEventListener("click", () => goTo(S.step + 1));
 document.getElementById("playbtn").addEventListener("click", () => {
   if (S.playing) { S.playing = false; clearTimeout(S.timer); refresh(false); }
-  else if (S.step >= 5) { S.step = 0; playFrom(1); }
-  else playFrom(S.step ? 0 : 1);
+  else if (S.step >= 5 || S.step === 0) playFromStart();
+  else playFrom(0);
 });
 document.querySelectorAll("#cmp-seg button").forEach(b => b.addEventListener("click", () => { S.cmp = b.dataset.cmp; refresh(true); }));
 document.getElementById("yprev").addEventListener("click", () => { S.year--; refresh(false); });
@@ -675,15 +684,17 @@ function throughText(t) {
 })();
 
 /* ---------- start ---------- */
-refresh(false);
-S.step = 1; S.reached = 1; refresh(true);
+// The home-sales line draws when the chart is half on screen (so readers scrolling
+// down an article see it), then holds before autoplay moves on. Without motion or
+// IntersectionObserver, step 1 is shown at once and nothing plays by itself.
 if (!reduce && "IntersectionObserver" in window) {
+  refresh(false);                                  // step 0: axes only
   let started = false;
   const io = new IntersectionObserver(es => { es.forEach(e => {
-    if (e.isIntersecting && !started) { started = true; io.disconnect(); setTimeout(() => { if (S.step === 1 && !S.playing) playFrom(0); }, 1500); }
+    if (e.isIntersecting && !started) { started = true; io.disconnect(); if (S.step === 0 && !S.playing) { S.reached = 1; playFromStart(); } }
   }); }, { threshold: 0.5 });
   io.observe(el);
-}
+} else { S.step = 1; S.reached = 1; refresh(false); }
 
 /* ---------- embed height (reference: viz/holiday-effect/index.html) ---------- */
 function initEmbedHeight(){
