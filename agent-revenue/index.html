@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>How much commission revenue is there per agent? — Inman</title>
+<title>What 2027 forecasts imply for real agent revenue — Inman</title>
 <!-- Detect iframe/embed context early so the page flows to its true height -->
 <script>
   if (window.self !== window.top || /[?&]embed\b/.test(location.search)) {
@@ -62,6 +62,12 @@
   html.embed #chart{height:72vw;max-height:460px;min-height:340px}
 
   /* Running tally */
+  .yoy-key{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:0 18px 8px;font-size:11.5px;color:var(--muted)}
+  .yoy-key[hidden]{display:none}
+  .yoy-key i{display:inline-block;width:14px;height:10px;margin-right:5px;vertical-align:-1px;border-radius:1px}
+  .yoy-key .k-bar{background:#2b3269} .yoy-key .k-est{background:rgba(43,50,105,0.55)}
+  .yoy-key .k-up{background:rgba(10,132,255,0.5)} .yoy-key .k-dn{background:rgba(255,10,10,0.5)}
+  .yoy-key .k-was{background:rgba(91,97,128,0.08);border:1px dashed #5b6180}
   .tally{margin:2px 18px 12px;border:1px solid var(--line);border-radius:4px}
   .tally-head{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}
   .tally-head .yr{font-weight:700;color:var(--ink);font-size:14px;min-width:92px;text-align:center}
@@ -127,8 +133,8 @@
 <div class="wrap">
   <div class="masthead">
     <p class="kicker">Inman Analysis</p>
-    <h1 id="title">How much commission revenue is there per agent?</h1>
-    <p id="dek">Home sales in 2026 are on track to underperform pre-pandemic averages by about 23 percent, about as low as in the aftermath of the 2007 housing crash. But mostly resilient price gains have softened the blow for many agents, even after taking inflation into account. See how different forecasts for 2027 affect the bottom line for the average agent.</p>
+    <h1 id="title">What 2027 forecasts imply for real agent revenue</h1>
+    <p id="dek">Home sales in 2026 are on track to come in 23 percent lower than pre-pandemic norms, dashing hopes from the year's outset that a recovery in transactions might pick up steam. Agent incomes were in better shape, but that depends a great deal on prices staying high. See how different housing forecasts for 2027 would tip the balance for the average agent.</p>
   </div>
 
   <div class="stepper" role="tablist" aria-label="Steps">
@@ -146,7 +152,14 @@
 
   <div class="caption" id="caption" aria-live="polite"></div>
 
-  <div id="chart" role="img" aria-label="Line chart of home sales, sales dollar volume, inflation-adjusted volume and volume per agent, as percent change versus the 2017 to 2019 average"></div>
+  <div id="chart" role="img" aria-label="Chart of home sales, sales dollar volume, inflation-adjusted volume and volume per agent, as percent change versus the 2017 to 2019 average or versus the year before"></div>
+  <div class="yoy-key" id="yoy-key" hidden>
+    <span><i class="k-bar"></i>Change from the year before</span>
+    <span><i class="k-est"></i>2026 estimate</span>
+    <span><i class="k-up"></i>This step pushed it up</span>
+    <span><i class="k-dn"></i>This step pushed it down</span>
+    <span><i class="k-was"></i>Where the bar reached before this step</span>
+  </div>
 
   <div class="tally" id="tally">
     <div class="tally-head">
@@ -208,7 +221,7 @@
 <script>
 (function(){
 "use strict";
-const D = {"meta":{"built":"2026-12-14","baseline":"2017-2019 average","est_year":2026,"start":2003,"pt_weight_constant":false,"through":{"existing_sales":"November","existing_price":"November","new_homes":"October","cpi":"November","cps":"November"},"agent_paces":{"hold":0,"bust":-0.0636,"boom":0.0491},"presets_note":"NAR had not published a 2027 forecast as of Dec. 14, and NAHB forecasts sales but not prices, so neither is shown.","sens":{"y2026":-0.0981,"price_bridge_range_2026":[-0.1397,-0.0697],"cpiu_same_2026":-0.0975,"other_deflators_2026":[-0.0805,-0.0667],"ex_momentum":-0.0922},"pt_w_range":[0.43,0.53],"pt_ratio_years":"2005-2024"},"years":[2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026],"sales":[7263000,7981000,8359000,7530000,5816000,4595000,4714000,4512000,4565000,5029000,5519000,5379000,5751000,6011000,6123000,5957000,6022000,6461000,6891000,5671000,4756000,4746000,4737000,4631796],"ex_sales":[6175000,6778000,7076000,6478000,5040000,4110000,4340000,4190000,4260000,4660000,5090000,4940000,5250000,5450000,5510000,5340000,5340000,5640000,6120000,5030000,4090000,4060000,4060000,3976109],"new_sales":[1088000,1203000,1283000,1052000,776000,485000,374000,322000,305000,369000,429000,439000,501000,561000,613000,617000,682000,821000,771000,641000,666000,686000,677000,655687],"ex_dollars":[1372085000000,1656543200000,1886461600000,1737399600000,1340640000000,997497000000,941346000000,921800000000,911640000000,1050364000000,1249595000000,1261182000000,1398600000000,1504200000000,1593492000000,1592388000000,1647924000000,1871916000000,2384721998526,2098786690369,1729625253129,1819934630934,1864364327861,1864944701001],"vol_nom":[1636814900000,1982354700000,2258318600000,2056764200000,1581222200000,1138615400000,1041740000000,1009024700000,992010400000,1155710000000,1386453800000,1411019900000,1572825400000,1705508600000,1825055300000,1826099700000,1905015100000,2188420000000,2728026598526,2424975190369,2065291353129,2166788630934,2212931227861,2192310661047],"cpi":[183.958,188.883,195.292,201.592,207.342,215.303,214.537,218.055,224.939,229.594,232.957,236.736,237.017,240.007,245.12,251.107,255.657,258.811,270.97,292.655,304.702,313.689,321.943,333.289],"avg_price":[225363,248384,270166,273143,271875,247794,220989,223631,217308,229809,251215,262320,273487,283731,298066,306547,316343,338712,395883,427610,434250,456550,467159,473318],"ex_price":[222200,244400,266600,268200,266000,242700,216900,220000,214000,225400,245500,255300,266400,276000,289200,298200,308600,331900,389660,417254,422891,448260,459203,469038],"new_price":[243318,270833,289834,303579,310029,290966,268433,270884,263510,285491,319018,341316,347755,358839,377754,378787,376966,385510,445272,508874,504003,505618,514870,499272],"agents_fte":[819777,819777,871482,909416,895376,838185,772256,721858,688489,665468,685186,729897,790053,828799,880500,917406,930792,960303,991034,987648,939505,902398,897124,897124],"agents_ft":[713675,713675,750763,780957,766742,719804,664186,623748,597052,577833,595568,635102,684289,714820,756251,785771,791177,811018,838828,838512,798118,766369,758351,758351],"agent_window":["2003-2005","2003-2005","2004-2006","2005-2007","2006-2008","2007-2009","2008-2010","2009-2011","2010-2012","2011-2013","2012-2014","2013-2015","2014-2016","2015-2017","2016-2018","2017-2019","2018-2020","2019-2021","2020-2022","2021-2023","2022-2024","2023-2025","2024-2026","2024-2026"],"pt_w":[0.516,0.516,0.516,0.516,0.512,0.499,0.484,0.439,0.432,0.431,0.445,0.451,0.45,0.472,0.481,0.492,0.5,0.529,0.529,0.521,0.504,0.504,0.504,0.504],"check":{"s1":[0.203679,0.322672,0.385317,0.247928,-0.036129,-0.238482,-0.21876,-0.252237,-0.243454,-0.166556,-0.08535,-0.108552,-0.046901,-0.003812,0.01475,-0.012761,-0.001989,0.070766,0.142029,-0.060159,-0.2118,-0.213457,-0.214949,-0.232384],"s2":[-0.116218,0.070353,0.219357,0.11053,-0.146234,-0.385216,-0.437523,-0.455187,-0.464374,-0.375986,-0.251398,-0.238134,-0.150768,-0.079127,-0.014579,-0.014015,0.028594,0.181616,0.472971,0.309342,0.115134,0.169936,0.194851,0.183717],"s3":[0.204068,0.42023,0.564849,0.380648,0.031991,-0.284353,-0.342905,-0.37381,-0.403209,-0.318824,-0.194621,-0.193435,-0.102009,-0.038386,0.007556,-0.015905,0.008349,0.144244,0.362382,0.121302,-0.082771,-0.065265,-0.069835,-0.109872],"s4_fte":[0.335123,0.574812,0.632224,0.380022,0.047697,-0.223888,-0.22655,-0.211467,-0.212065,-0.06954,0.068459,0.004486,0.033193,0.054671,0.040172,-0.024918,-0.015254,0.083119,0.249613,0.032015,-0.112549,-0.058423,-0.057518,-0.098084],"s4_ft":[0.311523,0.546976,0.620298,0.374299,0.046289,-0.227124,-0.230934,-0.219592,-0.222974,-0.083606,0.051222,-0.012763,0.020135,0.045754,0.035686,-0.026433,-0.009253,0.096765,0.262557,0.039534,-0.106621,-0.051852,-0.046512,-0.087553]},"presets":[{"id":"zillow","label":"Zillow","date":"Dec. 3","sales_g":-0.054,"price_g":0.013,"price_measure":"home values (Zillow Home Value Index)","new_sales_g":null,"cpi_g":0.024512422259499,"cpi_source":"Philadelphia Fed forecaster survey median of 2.4% from fourth quarter to fourth quarter, converted to an annual average","uses_spf":true,"in_median":true,"url":"https://www.zillow.com/research/2027-housing-market-predictions/","note":"Zillow's sales figure uses its own count of sales, not NAR's."},{"id":"realtor","label":"Realtor.com","date":"Dec. 2","sales_g":-0.029,"price_g":0.012,"price_measure":"median existing-home price","new_sales_g":null,"cpi_g":0.029,"cpi_source":"Realtor.com's own forecast; its release doesn't say how it is measured","uses_spf":false,"in_median":true,"url":"https://www.prnewswire.com/news-releases/realtorcom-2027-housing-forecast-market-balance-will-tilt-toward-buyers-but-affordability-expected-to-lag-302954559.html","note":""},{"id":"redfin","label":"Redfin","date":"Dec. 3","sales_g":0.015,"price_g":0,"price_measure":"median sale price","new_sales_g":null,"cpi_g":0.024512422259499,"cpi_source":"Philadelphia Fed forecaster survey median of 2.4% from fourth quarter to fourth quarter, converted to an annual average","uses_spf":true,"in_median":true,"url":"https://www.redfin.com/news/housing-market-predictions-2027/","note":""},{"id":"mba","label":"MBA","date":"Nov. 17","sales_g":-0.0072,"price_g":-0.0191,"price_measure":"median existing-home price","new_sales_g":0.00305343511450373,"cpi_g":0.0270198730261546,"cpi_source":"MBA's forecast of 2.8% from fourth quarter to fourth quarter, converted to an annual average","uses_spf":false,"in_median":true,"url":"raw_data/mba_nov26_mortgfinforecast.pdf (MBA Mortgage Finance Forecast, Nov 17, 2026)","note":""},{"id":"fannie","label":"Fannie Mae","date":"Dec. 9","sales_g":-0.025,"price_g":0.006,"price_measure":"Fannie Mae home price index (fourth quarter to fourth quarter)","new_sales_g":0.0283911671924291,"cpi_g":0.0182331091595593,"cpi_source":"Fannie Mae's forecast of 1.4% from fourth quarter to fourth quarter, converted to an annual average","uses_spf":false,"in_median":true,"url":"https://www.fanniemae.com/media/document/pdf/housing-forecast-122026","note":"Fannie Mae's price forecast was last revised in October."},{"id":"compass","label":"Compass","date":"December 2026","sales_g":0.0101,"price_g":-0.01,"price_measure":"Case-Shiller home price index (end of 2027 vs. 2026)","new_sales_g":null,"cpi_g":0.024512422259499,"cpi_source":"Philadelphia Fed forecaster survey median of 2.4% from fourth quarter to fourth quarter, converted to an annual average","uses_spf":true,"in_median":true,"url":"raw_data/2027-housing-market-outlook.pdf (Compass, '2027 Housing Market Outlook', p. 5 and pp. 11-21)","note":"By Compass chief economist Mike Simonsen, whose ranges are 3.8 million to 4.15 million sales and prices down 3% to up 2%."}]};
+const D = {"meta":{"built":"2026-12-14","baseline":"2017-2019 average","est_year":2026,"start":2003,"pt_weight_constant":false,"through":{"existing_sales":"November","existing_price":"November","new_homes":"October","cpi":"November","cps":"November"},"agent_paces":{"hold":0,"bust":-0.0636,"boom":0.0491},"presets_note":"NAR had not published a 2027 forecast as of Dec. 15, and NAHB forecasts sales but not prices, so neither is shown.","sens":{"y2026":-0.0981,"price_bridge_range_2026":[-0.1397,-0.0697],"cpiu_same_2026":-0.0975,"other_deflators_2026":[-0.0805,-0.0667],"ex_momentum":-0.0922},"pt_w_range":[0.43,0.53],"pt_ratio_years":"2005-2024"},"years":[2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026],"sales":[7263000,7981000,8359000,7530000,5816000,4595000,4714000,4512000,4565000,5029000,5519000,5379000,5751000,6011000,6123000,5957000,6022000,6461000,6891000,5671000,4756000,4746000,4737000,4631796],"ex_sales":[6175000,6778000,7076000,6478000,5040000,4110000,4340000,4190000,4260000,4660000,5090000,4940000,5250000,5450000,5510000,5340000,5340000,5640000,6120000,5030000,4090000,4060000,4060000,3976109],"new_sales":[1088000,1203000,1283000,1052000,776000,485000,374000,322000,305000,369000,429000,439000,501000,561000,613000,617000,682000,821000,771000,641000,666000,686000,677000,655687],"ex_dollars":[1372085000000,1656543200000,1886461600000,1737399600000,1340640000000,997497000000,941346000000,921800000000,911640000000,1050364000000,1249595000000,1261182000000,1398600000000,1504200000000,1593492000000,1592388000000,1647924000000,1871916000000,2384721998526,2098786690369,1729625253129,1819934630934,1864364327861,1864944701001],"vol_nom":[1636814900000,1982354700000,2258318600000,2056764200000,1581222200000,1138615400000,1041740000000,1009024700000,992010400000,1155710000000,1386453800000,1411019900000,1572825400000,1705508600000,1825055300000,1826099700000,1905015100000,2188420000000,2728026598526,2424975190369,2065291353129,2166788630934,2212931227861,2192310661047],"cpi":[183.958,188.883,195.292,201.592,207.342,215.303,214.537,218.055,224.939,229.594,232.957,236.736,237.017,240.007,245.12,251.107,255.657,258.811,270.97,292.655,304.702,313.689,321.943,333.289],"avg_price":[225363,248384,270166,273143,271875,247794,220989,223631,217308,229809,251215,262320,273487,283731,298066,306547,316343,338712,395883,427610,434250,456550,467159,473318],"ex_price":[222200,244400,266600,268200,266000,242700,216900,220000,214000,225400,245500,255300,266400,276000,289200,298200,308600,331900,389660,417254,422891,448260,459203,469038],"new_price":[243318,270833,289834,303579,310029,290966,268433,270884,263510,285491,319018,341316,347755,358839,377754,378787,376966,385510,445272,508874,504003,505618,514870,499272],"agents_fte":[819777,819777,871482,909416,895376,838185,772256,721858,688489,665468,685186,729897,790053,828799,880500,917406,930792,960303,991034,987648,939505,902398,897124,897124],"agents_ft":[713675,713675,750763,780957,766742,719804,664186,623748,597052,577833,595568,635102,684289,714820,756251,785771,791177,811018,838828,838512,798118,766369,758351,758351],"agent_window":["2003-2005","2003-2005","2004-2006","2005-2007","2006-2008","2007-2009","2008-2010","2009-2011","2010-2012","2011-2013","2012-2014","2013-2015","2014-2016","2015-2017","2016-2018","2017-2019","2018-2020","2019-2021","2020-2022","2021-2023","2022-2024","2023-2025","2024-2026","2024-2026"],"pt_w":[0.516,0.516,0.516,0.516,0.512,0.499,0.484,0.439,0.432,0.431,0.445,0.451,0.45,0.472,0.481,0.492,0.5,0.529,0.529,0.521,0.504,0.504,0.504,0.504],"check":{"s1":[0.203679,0.322672,0.385317,0.247928,-0.036129,-0.238482,-0.21876,-0.252237,-0.243454,-0.166556,-0.08535,-0.108552,-0.046901,-0.003812,0.01475,-0.012761,-0.001989,0.070766,0.142029,-0.060159,-0.2118,-0.213457,-0.214949,-0.232384],"s2":[-0.116218,0.070353,0.219357,0.11053,-0.146234,-0.385216,-0.437523,-0.455187,-0.464374,-0.375986,-0.251398,-0.238134,-0.150768,-0.079127,-0.014579,-0.014015,0.028594,0.181616,0.472971,0.309342,0.115134,0.169936,0.194851,0.183717],"s3":[0.204068,0.42023,0.564849,0.380648,0.031991,-0.284353,-0.342905,-0.37381,-0.403209,-0.318824,-0.194621,-0.193435,-0.102009,-0.038386,0.007556,-0.015905,0.008349,0.144244,0.362382,0.121302,-0.082771,-0.065265,-0.069835,-0.109872],"s4_fte":[0.335123,0.574812,0.632224,0.380022,0.047697,-0.223888,-0.22655,-0.211467,-0.212065,-0.06954,0.068459,0.004486,0.033193,0.054671,0.040172,-0.024918,-0.015254,0.083119,0.249613,0.032015,-0.112549,-0.058423,-0.057518,-0.098084],"s4_ft":[0.311523,0.546976,0.620298,0.374299,0.046289,-0.227124,-0.230934,-0.219592,-0.222974,-0.083606,0.051222,-0.012763,0.020135,0.045754,0.035686,-0.026433,-0.009253,0.096765,0.262557,0.039534,-0.106621,-0.051852,-0.046512,-0.087553]},"presets":[{"id":"zillow","label":"Zillow","date":"Dec. 3","sales_g":-0.054,"price_g":0.013,"price_measure":"home values (Zillow Home Value Index)","new_sales_g":null,"cpi_g":0.024512422259499,"cpi_source":"Philadelphia Fed forecaster survey median of 2.4% from fourth quarter to fourth quarter, converted to an annual average","uses_spf":true,"in_median":true,"url":"https://www.zillow.com/research/2027-housing-market-predictions/","note":"Zillow's sales figure uses its own count of sales, not NAR's."},{"id":"realtor","label":"Realtor.com","date":"Dec. 2","sales_g":-0.029,"price_g":0.012,"price_measure":"median existing-home price","new_sales_g":null,"cpi_g":0.029,"cpi_source":"Realtor.com's own forecast; its release doesn't say how it is measured","uses_spf":false,"in_median":true,"url":"https://www.prnewswire.com/news-releases/realtorcom-2027-housing-forecast-market-balance-will-tilt-toward-buyers-but-affordability-expected-to-lag-302954559.html","note":""},{"id":"redfin","label":"Redfin","date":"Dec. 3","sales_g":0.015,"price_g":0,"price_measure":"median sale price","new_sales_g":null,"cpi_g":0.024512422259499,"cpi_source":"Philadelphia Fed forecaster survey median of 2.4% from fourth quarter to fourth quarter, converted to an annual average","uses_spf":true,"in_median":true,"url":"https://www.redfin.com/news/housing-market-predictions-2027/","note":""},{"id":"mba","label":"MBA","date":"Nov. 17","sales_g":-0.0072,"price_g":-0.0191,"price_measure":"median existing-home price","new_sales_g":0.00305343511450373,"cpi_g":0.0270198730261546,"cpi_source":"MBA's forecast of 2.8% from fourth quarter to fourth quarter, converted to an annual average","uses_spf":false,"in_median":true,"url":"raw_data/mba_nov26_mortgfinforecast.pdf (MBA Mortgage Finance Forecast, Nov 17, 2026)","note":""},{"id":"fannie","label":"Fannie Mae","date":"Dec. 9","sales_g":-0.025,"price_g":0.006,"price_measure":"Fannie Mae home price index (fourth quarter to fourth quarter)","new_sales_g":0.0283911671924291,"cpi_g":0.0182331091595593,"cpi_source":"Fannie Mae's forecast of 1.4% from fourth quarter to fourth quarter, converted to an annual average","uses_spf":false,"in_median":true,"url":"https://www.fanniemae.com/media/document/pdf/housing-forecast-122026","note":"Fannie Mae's price forecast was last revised in October."},{"id":"compass","label":"Compass","date":"December 2026","sales_g":0.0101,"price_g":-0.01,"price_measure":"Case-Shiller home price index (end of 2027 vs. 2026)","new_sales_g":null,"cpi_g":0.024512422259499,"cpi_source":"Philadelphia Fed forecaster survey median of 2.4% from fourth quarter to fourth quarter, converted to an annual average","uses_spf":true,"in_median":true,"url":"raw_data/2027-housing-market-outlook.pdf (Compass, '2027 Housing Market Outlook', p. 5 and pp. 11-21)","note":"By Compass chief economist Mike Simonsen, whose ranges are 3.8 million to 4.15 million sales and prices down 3% to up 2%."}]};
 
 /* ---------- data ---------- */
 const YRS = D.years, N = YRS.length, EST = D.meta.est_year, START = YRS[0], LAST = N - 1;
@@ -339,6 +352,38 @@ function scenLabel(v) {
   return who + ":\n" + Math.abs(v).toFixed(d) + "% " + (v < 0 ? "below" : "above") + "\n" + where;
 }
 
+/* ---------- year-over-year bars ----------
+   One custom item per year draws three rects so ECharts can morph them, the same
+   way the line view's ribbons morph:
+     solid : the part of the bar this step keeps (navy; the 2026 estimate lighter)
+     ext   : where the bar grew past its old end (translucent tint)
+     ghost : where the bar used to reach before it shrank (dashed outline)
+   Colour = direction of the step's effect, as everywhere else in the tool:
+   blue = this step pushed the year's change up, red = pushed it down. Grow vs.
+   shrink is carried by fill vs. dashed outline, so neither depends on colour alone.
+   Item: [x, old value, new value, flag (0 bar, 1 estimate, 2 scenario), startExtAtZero]. */
+const NAVY = "#2b3269", NAVY_EST = "rgba(43,50,105,0.55)", BARW = 0.62;
+const hue = (up, a) => up ? `rgba(10,132,255,${a})` : `rgba(255,10,10,${a})`;
+function renderYoy(params, api) {
+  const x = api.value(0), o = api.value(1), n = api.value(2), flag = api.value(3), z0 = api.value(4);
+  const w = api.size([BARW, 0])[0], x0 = api.coord([x, 0])[0] - w / 2, py = v => api.coord([x, v])[1];
+  const R = (a, b) => ({ x: x0, y: Math.min(py(a), py(b)), width: w, height: Math.abs(py(a) - py(b)) });
+  if (flag === 2) return { type: "rect", shape: R(0, n), transition: ["shape"],
+    style: { fill: "rgba(43,50,105,0.10)", stroke: NAVY, lineWidth: 1.5, lineDash: [4, 3] } };
+  let solid, ext, ghost;
+  if (o * n < 0) { solid = R(0, 0); ghost = R(0, o); ext = R(0, n); }             // crossed zero
+  else if (Math.abs(n) >= Math.abs(o)) { solid = R(0, o); ext = R(o, n); ghost = R(n, n); }   // grew
+  else { solid = R(0, n); ext = R(n, n); ghost = R(n, o); }                         // shrank
+  if (z0 === 1) ext = R(0, 0);   // resting state before a zero-crossing: the tint then grows from the zero line
+  const up = n >= o;
+  return { type: "group", children: [
+    { type: "rect", shape: ghost, transition: ["shape"],
+      style: { fill: hue(up, 0.12), stroke: hue(up, 0.9), lineWidth: ghost.height > 0.5 ? 1 : 0, lineDash: [3, 2] } },
+    { type: "rect", shape: solid, transition: ["shape"], style: { fill: flag === 1 ? NAVY_EST : NAVY } },
+    { type: "rect", shape: ext, transition: ["shape"], style: { fill: hue(up, 0.5) } }
+  ] };
+}
+
 function baseOption() {
   return {
     animationDurationUpdate: DUR, animationEasingUpdate: "cubicInOut", animationDuration: reduce ? 0 : 1400,
@@ -358,6 +403,8 @@ function baseOption() {
         markLine: { silent: true, symbol: "none", lineStyle: { color: "#8b90a8", width: 1, type: "solid" }, label: { show: false }, data: [{ yAxis: 0 }] } },
       { id: "ribbon", type: "custom", data: [], renderItem: renderQuad, silent: true, z: 1,
         dimensions: ["x0", "p0", "c0", "x1", "p1", "c1"], encode: { x: [0, 3], y: [1, 2, 4, 5] }, tooltip: { show: false } },
+      { id: "yoybars", type: "custom", data: [], renderItem: renderYoy, silent: true, z: 2,
+        dimensions: ["x", "o", "n", "flag", "z0"], encode: { x: 0, y: [1, 2] }, tooltip: { show: false } },
       { id: "ghost", type: "line", data: [], symbol: "none", silent: true, z: 2,
         itemStyle: { color: "#9aa3bd" }, lineStyle: { color: "#9aa3bd", width: 2, type: "dashed", opacity: 0 } },
       { id: "main", type: "line", data: [], z: 4, lineStyle: { color: "#0a84ff", width: 3 }, itemStyle: { color: "#0a84ff", borderWidth: 2 },
@@ -390,7 +437,7 @@ function lineState(k, opts = {}) {
   if (k === 0) {   // before the first draw: axes and baseline band only
     const YR0 = isYoy() ? YRY : YRB;
     return { xAxis: { min: XS()[0], max: EST }, yAxis: { min: YR0[0], max: YR0[1], interval: isYoy() ? 10 : 20 },
-      series: ["ribbon", "ghost", "main", "annot", "scen-line", "scen-dots", "scen-sel"].map(id => ({ id, data: [] })) };
+      series: ["ribbon", "ghost", "main", "annot", "scen-line", "scen-dots", "scen-sel", "yoybars"].map(id => ({ id, data: [] })) };
   }
   const L = LS(), xs = XS(), last = xs.length - 1, cur = L[Math.min(k, 4)];
   const showGhost = k >= 2 && k <= 4 && !opts.merged;
@@ -413,10 +460,41 @@ function lineState(k, opts = {}) {
       { id: "main", data: lineData(cur), endLabel: { show: !narrow() && k !== 5 } },
       { id: "annot", data: ann },
       { id: "scen-line", data: sc.line }, { id: "scen-dots", data: sc.dots },
-      { id: "scen-sel", data: sc.sel, label: narrow() ? { position: "top", align: "right", offset: [8, -2] } : { position: "right", align: "left", offset: [0, 0] } }
+      { id: "scen-sel", data: sc.sel, symbolSize: 12, label: narrow() ? { position: "top", align: "right", offset: [8, -2] } : { position: "right", align: "left", offset: [0, 0] } },
+      { id: "yoybars", data: [] }
     ]
   };
 }
+/* Year-over-year view: the same steps as bars. Step k (2-4) shows step k-1's bar
+   changing into step k's; "merged" is the resting state between steps. */
+function yoyState(k, opts = {}) {
+  const L = LINESY[S.mode], xs = YRSY, last = xs.length - 1;
+  const frame = { xAxis: { min: xs[0] - 0.6, max: (k === 5 ? EST + 1 : EST) + 0.6 },
+    yAxis: { min: YRY[0], max: YRY[1], interval: 10, name: "% change from the year before" } };
+  const off = ["ribbon", "ghost", "main", "scen-line"].map(id => ({ id, data: [] })).concat([{ id: "frame", markArea: { data: [] } }]);
+  if (k === 0) return { ...frame, series: off.concat(["yoybars", "annot", "scen-dots", "scen-sel"].map(id => ({ id, data: [] }))) };
+  const cur = L[Math.min(k, 4)];
+  const showChange = k >= 2 && k <= 4 && !opts.merged;
+  const prev = showChange ? L[k - 1] : cur;
+  const nxt = opts.merged && opts.next >= 2 && opts.next <= 4 ? L[opts.next] : null;
+  const data = xs.map((y, i) => [y, prev[i], cur[i], y === EST ? 1 : 0, nxt && cur[i] * nxt[i] < 0 ? 1 : 0]);
+  const v26 = cur[last], ann = [{ value: [EST, v26], txt: pct(v26, 1),
+    label: { position: v26 >= 0 ? "top" : "bottom", distance: 4, color: "#1b1f3b", backgroundColor: "transparent" } }];
+  // The step's effect on 2026 is stated in the caption; a label beside one narrow bar crowds its neighbors.
+  let dots = [], sel = [];
+  if (k === 5) {
+    const v = scenVal(S.inp);
+    data.push([EST + 1, v, v, 2, 0]);
+    dots = PRESETS.filter(p => p.id !== "median").map(p => ({ value: [EST + 1, scenVal(presetInp(p))], name: p.label }));
+    sel = [{ value: [EST + 1, v] }];
+  }
+  return { ...frame, series: off.concat([
+    { id: "yoybars", data }, { id: "annot", data: ann }, { id: "scen-dots", data: dots },
+    { id: "scen-sel", data: sel, symbolSize: 0,
+      label: narrow() ? { position: "top", align: "right", offset: [8, -2] } : { position: "right", align: "left", offset: [BARW * 10, 0] } }
+  ]) };
+}
+const stateFor = (k, opts) => isYoy() ? yoyState(k, opts) : lineState(k, opts);
 function scenSeries() {
   const L4 = LS()[4], v = scenVal(S.inp);
   const dots = PRESETS.filter(p => p.id !== "median").map(p => ({ value: [EST + 1, scenVal(presetInp(p))], name: p.label }));
@@ -571,7 +649,7 @@ const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
 /* ---------- rendering pipeline: every state change goes through refresh() ---------- */
 function render(animate) {
-  const opt = lineState(S.step);
+  const opt = stateFor(S.step);
   // Switching between the two views changes the x range and point count, so it
   // redraws instantly rather than morphing; step changes within a view animate.
   const switched = S.lastCmp !== undefined && S.lastCmp !== S.cmp; S.lastCmp = S.cmp;
@@ -586,6 +664,7 @@ function refresh(animate) {
     b.classList.toggle("playing", S.playing && n === S.step); b.setAttribute("aria-selected", n === S.step); });
   document.getElementById("scenario").classList.toggle("hide", S.step < 5);
   document.querySelectorAll("#cmp-seg button").forEach(b => b.classList.toggle("active", b.dataset.cmp === S.cmp));
+  document.getElementById("yoy-key").hidden = !isYoy() || S.step === 0;
   document.getElementById("back").disabled = S.step <= 1;
   document.getElementById("next").disabled = S.step >= 5;
   document.getElementById("playbtn").textContent = S.playing ? "❚❚ Pause" : (S.step >= 5 ? "↺ Replay" : "▶ Play");
@@ -604,7 +683,7 @@ function goTo(k, fromPlay) {
   if (k === 5 && prev !== 5) S.year = EST + 1;      // tally shows the scenario year
   if (k === prev + 1 && prev >= 1 && !reduce) {
     if (prev >= 2) {                       // merge
-      const o = lineState(prev, { merged: true }); o.animationDurationUpdate = MERGE; chart.setOption(o);
+      const o = stateFor(prev, { merged: true, next: k }); o.animationDurationUpdate = MERGE; chart.setOption(o);
       setTimeout(() => { if (tok !== S.token) return; S.step = k; refresh(true); }, MERGE + 40);
       return;
     }
@@ -676,11 +755,11 @@ function throughText(t) {
 
 /* ---------- intro: numbers computed from the data so a refresh can't leave it stale ---------- */
 (function dek() {
-  // Houston's wording (Dec 8); only the sales figure is computed, so a data refresh can't leave it stale.
+  // Houston's wording (Dec 15); only the sales figure is computed, so a data refresh can't leave it stale.
   const s26 = LINES.fte[1][LAST];
-  document.getElementById("dek").textContent = `Home sales in ${EST} are on track to underperform pre-pandemic averages by about ${Math.abs(Math.round(s26))} percent, ` +
-    `about as low as in the aftermath of the 2007 housing crash. But mostly resilient price gains have softened the blow for many agents, ` +
-    `even after taking inflation into account. See how different forecasts for 2027 affect the bottom line for the average agent.`;
+  document.getElementById("dek").textContent = `Home sales in ${EST} are on track to come in ${Math.abs(Math.round(s26))} percent lower than pre-pandemic norms, ` +
+    `dashing hopes from the year's outset that a recovery in transactions might pick up steam. Agent incomes were in better shape, ` +
+    `but that depends a great deal on prices staying high. See how different housing forecasts for 2027 would tip the balance for the average agent.`;
 })();
 
 /* ---------- start ---------- */
